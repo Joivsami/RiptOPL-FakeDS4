@@ -74,6 +74,11 @@ static u8 gip_rumble_buf[MAX_PADS][16] __attribute__((aligned(64)));
 static u8 gip_rumble_last[MAX_PADS][2];
 static u8 gip_rumble_valid[MAX_PADS];
 static unsigned int gip_generation[MAX_PADS];
+// DS3/DS4 menu input is event-driven too: one queued interrupt-IN request per pad.
+// A 64-byte stride keeps every per-pad buffer 64-byte aligned for USBD.
+static u8 ds34_data_buf[MAX_PADS][MAX_BUFFER_SIZE] __attribute__((aligned(64)));
+static volatile u8 ds34_data_pending[MAX_PADS];
+static unsigned int ds34_data_generation[MAX_PADS];
 static u8 gip_init_stage[MAX_PADS];
 static u8 gip_init_attempts[MAX_PADS];
 static volatile u8 gip_rumble_inflight[MAX_PADS];
@@ -97,6 +102,66 @@ static int LEDRumble(u8 *led, u8 lrum, u8 rrum, int pad);
 static int Rumble(u8 lrum, u8 rrum, int pad);
 
 ds34usb_device ds34pad[MAX_PADS];
+static u8 ds34_hid_ifnum[MAX_PADS];
+
+// Read-only trace for the menu DS34USB path, exported to DIAG.TXT through RPC.
+// Layout: status, type, pending, report ID, submit(16), callback result(16),
+// callback bytes(16), callback count(16), first 8 raw bytes, valid report count(16),
+// VID(16), PID(16), IN handle(16), OUT handle(16).
+#define DS34USB_DIAG_SIZE 162
+static volatile u8 ds34_async_trace[MAX_PADS][DS34USB_DIAG_SIZE];
+
+// One-shot raw HID GET_REPORT(Input, report ID 1) diagnostic, independent of interrupt-IN.
+// It uses EP0 and its own aligned buffer, so it cannot overwrite the interrupt report buffer.
+static u8 ds4_control_input_buf[MAX_PADS][MAX_BUFFER_SIZE] __attribute__((aligned(64)));
+static volatile u8 ds4_control_input_pending[MAX_PADS];
+static volatile u8 ds4_control_input_attempted[MAX_PADS];
+
+// Extended trace layout (all 16-bit values are little-endian):
+// 0 status, 1 type, 2 interrupt pending, 3 interrupt report ID,
+// 4..5 interrupt submit, 6..7 interrupt result, 8..9 interrupt bytes,
+// 10..11 interrupt callback count, 12..75 full 64-byte interrupt report,
+// 76..77 valid reports, 78..79 VID, 80..81 PID, 82..83 IN handle, 84..85 OUT handle,
+// 86..87 SET_IDLE callback result, 88 control pending, 89 control attempted,
+// 90..91 control submit, 92..93 control result, 94..95 control bytes,
+// 96..97 control callback count, 98..161 full 64-byte GET_REPORT response.
+
+static void ds34_trace_set16(int pad, int offset, unsigned int value)
+{
+    ds34_async_trace[pad][offset] = (u8)value;
+    ds34_async_trace[pad][offset + 1] = (u8)(value >> 8);
+}
+
+static void ds34_trace_init(int pad)
+{
+    int i;
+    for (i = 0; i < DS34USB_DIAG_SIZE; i++)
+        ds34_async_trace[pad][i] = 0;
+}
+
+static void ds34usb_get_diag(char *dst, int size, int port)
+{
+    int state;
+    if (port < 0 || port >= MAX_PADS || size < DS34USB_DIAG_SIZE)
+        return;
+
+    CpuSuspendIntr(&state);
+    ds34_async_trace[port][0] = ds34pad[port].status;
+    ds34_async_trace[port][1] = ds34pad[port].type;
+    ds34_async_trace[port][2] = ds34_data_pending[port];
+    ds34_async_trace[port][78] = (u8)ds34pad[port].vid;
+    ds34_async_trace[port][79] = (u8)(ds34pad[port].vid >> 8);
+    ds34_async_trace[port][80] = (u8)ds34pad[port].pid;
+    ds34_async_trace[port][81] = (u8)(ds34pad[port].pid >> 8);
+    ds34_async_trace[port][82] = (u8)ds34pad[port].interruptEndp;
+    ds34_async_trace[port][83] = (u8)((unsigned int)ds34pad[port].interruptEndp >> 8);
+    ds34_async_trace[port][84] = (u8)ds34pad[port].outEndp;
+    ds34_async_trace[port][85] = (u8)((unsigned int)ds34pad[port].outEndp >> 8);
+    ds34_async_trace[port][88] = ds4_control_input_pending[port];
+    ds34_async_trace[port][89] = ds4_control_input_attempted[port];
+    mips_memcpy(dst, (const void *)ds34_async_trace[port], DS34USB_DIAG_SIZE);
+    CpuResumeIntr(state);
+}
 
 // A GIP pad carries class 0xFF, subclass 0x47, protocol 0xD0 on its first interface.
 static int usb_is_gip(const UsbInterfaceDescriptor *interface)
@@ -145,6 +210,22 @@ static UsbInterfaceDescriptor *ds34_find_interface(UsbConfigDescriptor *config)
     return NULL;
 }
 
+static UsbInterfaceDescriptor *ds34_find_hid_interface(int devId, UsbConfigDescriptor *config)
+{
+    UsbInterfaceDescriptor *interface = ds34_find_interface(config);
+
+    while (interface != NULL) {
+        UsbInterfaceDescriptor *next;
+        if (interface->bInterfaceClass == USB_CLASS_HID)
+            return interface;
+        next = (UsbInterfaceDescriptor *)UsbGetDeviceStaticDescriptor(devId, interface, USB_DT_INTERFACE);
+        if (next == NULL || next <= interface)
+            break;
+        interface = next;
+    }
+    return NULL;
+}
+
 int usb_probe(int devId)
 {
     UsbDeviceDescriptor *device = NULL;
@@ -185,6 +266,7 @@ int usb_connect(int devId)
     UsbConfigDescriptor *config;
     UsbInterfaceDescriptor *interface;
     UsbEndpointDescriptor *endpoint;
+    UsbInterfaceDescriptor *hidInterface;
 
     DPRINTF("DS34USB: connect: devId=%i\n", devId);
 
@@ -237,6 +319,17 @@ int usb_connect(int devId)
     } else {
         ds34pad[pad].type = DS4;
         epCount = 20; // ds4 v2 returns interface->bNumEndpoints as 0
+    }
+
+    if (ds34pad[pad].type == DS4) {
+        hidInterface = ds34_find_hid_interface(devId, config);
+        if (hidInterface == NULL) {
+            usb_release(pad);
+            return 1;
+        }
+        ds34_hid_ifnum[pad] = hidInterface->bInterfaceNumber;
+    } else {
+        ds34_hid_ifnum[pad] = 0;
     }
 
     // An interface that reports no endpoints would leave epCount at -1, and the walk below would
@@ -319,6 +412,10 @@ static void usb_release(int pad)
 
     // An already-queued completion must not publish into a later connection.
     gip_generation[pad] += MAX_PADS;
+    ds34_data_generation[pad] += MAX_PADS;
+    ds34_data_pending[pad] = 0;
+    ds4_control_input_pending[pad] = 0;
+    ds4_control_input_attempted[pad] = 0;
     ds34pad[pad].status = DS34USB_STATE_DISCONNECTED;
 
     if (ds34pad[pad].interruptEndp >= 0)
@@ -330,6 +427,7 @@ static void usb_release(int pad)
     ds34pad[pad].controlEndp = -1;
     ds34pad[pad].interruptEndp = -1;
     ds34pad[pad].outEndp = -1;
+    ds34_hid_ifnum[pad] = 0;
     ds34pad[pad].devId = -1;
     gip_pending[pad] = 0;
     gip_rumble_inflight[pad] = 0;
@@ -342,20 +440,91 @@ static void usb_release(int pad)
     SignalSema(ds34pad[pad].sema);
 }
 
-// 0 only once a report transfer has completed without error: ds34usb_get_data() resets it after each
-// read, and it starts unset, so a first transfer that times out never parses the untouched buffer
-// (all zeros, which the ShanWan parser would read as d-pad Up with both sticks at 0).
-static int usb_resulCode = 1;
+// Keep one menu input request outstanding per pad. Some HID clones only complete an
+// interrupt-IN request when they have a report to send; timing it out and submitting
+// another request each frame exhausts the finite USBD IoReq pool.
+static int ds34_data_callback_pad(void *arg)
+{
+    const unsigned int token = (uintptr_t)arg;
+    const int pad = token % MAX_PADS;
+    return token == (ds34_data_generation[pad] | pad) ? pad : -1;
+}
 
 static void usb_data_cb(int resultCode, int bytes, void *arg)
 {
-    int pad = (int)arg;
+    int state;
+    int pad = ds34_data_callback_pad(arg);
 
-    // DPRINTF("DS34USB: usb_data_cb: res %d, bytes %d, arg %p \n", resultCode, bytes, arg);
+    // A completion from a disconnected/replaced controller must not alter the new pad state.
+    if (pad < 0)
+        return;
 
-    usb_resulCode = resultCode;
+    CpuSuspendIntr(&state);
+    ds34_trace_set16(pad, 6, (unsigned int)resultCode);
+    ds34_trace_set16(pad, 8, (unsigned int)bytes);
+    ds34_trace_set16(pad, 10, (unsigned int)(ds34_async_trace[pad][10] |
+                              ((unsigned int)ds34_async_trace[pad][11] << 8)) + 1);
+    if (bytes > 0) {
+        int n;
+        ds34_async_trace[pad][3] = ds34_data_buf[pad][0];
+        for (n = 0; n < MAX_BUFFER_SIZE; n++)
+            ds34_async_trace[pad][12 + n] = n < bytes ? ds34_data_buf[pad][n] : 0;
+    }
+    if (resultCode == USB_RC_OK && ds34pad[pad].type == DS4 &&
+        bytes >= sizeof(struct ds4report) && ds34_data_buf[pad][0] == 0x01) {
+        ds34_trace_set16(pad, 76, (unsigned int)(ds34_async_trace[pad][76] |
+                              ((unsigned int)ds34_async_trace[pad][77] << 8)) + 1);
+    }
+    if (resultCode == USB_RC_OK) {
+        if (ds34pad[pad].type == DS4) {
+            // The DS4 parser accesses the complete USB report, including touchpad fields.
+            if (bytes >= sizeof(struct ds4report) && ds34_data_buf[pad][0] == 0x01)
+                readReport(ds34_data_buf[pad], pad);
+        } else if (ds34pad[pad].type == SHANWAN) {
+            if (bytes >= 7)
+                readReport(ds34_data_buf[pad], pad);
+        } else if (bytes > 0) {
+            readReport(ds34_data_buf[pad], pad);
+        }
+    }
+    ds34_data_pending[pad] = 0;
+    CpuResumeIntr(state);
+}
 
-    SignalSema(ds34pad[pad].sema);
+static void ds4_hid_idle_cb(int resultCode, int bytes, void *arg)
+{
+    int state;
+    int pad = ds34_data_callback_pad(arg);
+    (void)bytes;
+    if (pad < 0)
+        return;
+
+    CpuSuspendIntr(&state);
+    ds34_trace_set16(pad, 86, (unsigned int)resultCode);
+    CpuResumeIntr(state);
+}
+
+static void ds4_control_input_cb(int resultCode, int bytes, void *arg)
+{
+    int state;
+    int pad = ds34_data_callback_pad(arg);
+    int n;
+
+    if (pad < 0)
+        return;
+
+    CpuSuspendIntr(&state);
+    ds34_trace_set16(pad, 92, (unsigned int)resultCode);
+    ds34_trace_set16(pad, 94, (unsigned int)bytes);
+    ds34_trace_set16(pad, 96,
+        (unsigned int)(ds34_async_trace[pad][96] |
+                      ((unsigned int)ds34_async_trace[pad][97] << 8)) + 1);
+    if (bytes > 0) {
+        for (n = 0; n < MAX_BUFFER_SIZE; n++)
+            ds34_async_trace[pad][98 + n] = n < bytes ? ds4_control_input_buf[pad][n] : 0;
+    }
+    ds4_control_input_pending[pad] = 0;
+    CpuResumeIntr(state);
 }
 
 static void usb_cmd_cb(int resultCode, int bytes, void *arg)
@@ -611,6 +780,27 @@ static void usb_config_set(int result, int count, void *arg)
     }
 
     ds34pad[pad].status |= DS34USB_STATE_CONFIGURED;
+
+    if (ds34pad[pad].type == DS4) {
+        unsigned int token = ds34_data_generation[pad] | (unsigned int)pad;
+        int idleRet;
+        int state;
+
+        // 0x21 / SET_IDLE / wValue=0x0100 / wIndex=HID interface / no data.
+        // 0xFFFE means queued and awaiting the completion callback; 0xFFFF means not submitted.
+        CpuSuspendIntr(&state);
+        ds34_trace_set16(pad, 86, 0xFFFE);
+        CpuResumeIntr(state);
+        idleRet = UsbControlTransfer(ds34pad[pad].controlEndp,
+                                     USB_DIR_OUT | USB_TYPE_CLASS | USB_RECIP_INTERFACE,
+                                     USB_REQ_SET_IDLE, 0x0100, ds34_hid_ifnum[pad],
+                                     0, NULL, ds4_hid_idle_cb, (void *)(uintptr_t)token);
+        if (idleRet != USB_RC_OK) {
+            CpuSuspendIntr(&state);
+            ds34_trace_set16(pad, 86, (unsigned int)idleRet);
+            CpuResumeIntr(state);
+        }
+    }
 
     if (ds34pad[pad].type == GIP) {
         // An Xbox One pad stays silent until it gets the power-on packet. No LED or rumble reports.
@@ -962,7 +1152,9 @@ static int LEDRumble(u8 *led, u8 lrum, u8 rrum, int pad)
         ret = UsbControlTransfer(ds34pad[pad].controlEndp, REQ_USB_OUT, USB_REQ_SET_REPORT, (HID_USB_SET_REPORT_OUTPUT << 8) | 0x01, 0, sizeof(output_01_report), usb_buf, usb_cmd_cb, (void *)pad);
     } else if (ds34pad[pad].type == DS4) {
         usb_buf[0] = 0x05;
-        usb_buf[1] = 0xFF;
+        // DS4 USB output flags: enable blink, lightbar and rumble.
+        // Keep reserved bits clear (Linux hid-sony uses 0x07 for report 0x05).
+        usb_buf[1] = 0x07;
 
         usb_buf[4] = rrum; // ds4 has full control
         usb_buf[5] = lrum;
@@ -1085,7 +1277,10 @@ void ds34usb_set_led(u8 *led, int port)
 
 void ds34usb_get_data(char *dst, int size, int port)
 {
+    int submit = 0;
     int ret;
+    int state;
+    unsigned int token = 0;
 
     if (port >= MAX_PADS)
         return;
@@ -1093,9 +1288,7 @@ void ds34usb_get_data(char *dst, int size, int port)
     WaitSema(ds34pad[port].sema);
 
     if (usb_is_event_pad(port)) {
-        // Queue the next read and serve the latest state without waiting on USB. Mask interrupts
-        // around the copy: gip_in_cb publishes ds2 from USBD callback context (see gip_in_cb).
-        int state;
+        // GIP/XInput already use a queued, event-driven read path.
         gip_arm(port);
         gip_send_rumble(port, ds34pad[port].lrum, ds34pad[port].rrum);
         CpuSuspendIntr(&state);
@@ -1105,21 +1298,64 @@ void ds34usb_get_data(char *dst, int size, int port)
         return;
     }
 
-    PollSema(ds34pad[port].sema);
+    // Once per connection, ask EP0 for the complete current HID Input report (ID 0x01).
+    // This is separate from the interrupt-IN request above/below: it tests whether the
+    // controller can return its 64-byte input through the standard HID control path.
+    if (ds34pad[port].type == DS4 && ds34pad[port].controlEndp >= 0 &&
+        ds4_control_input_attempted[port] == 0 && ds4_control_input_pending[port] == 0) {
+        unsigned int controlToken;
+        int controlRet;
 
-    ret = UsbInterruptTransfer(ds34pad[port].interruptEndp, usb_buf, MAX_BUFFER_SIZE, usb_data_cb, (void *)port);
+        CpuSuspendIntr(&state);
+        ds4_control_input_attempted[port] = 1;
+        ds4_control_input_pending[port] = 1;
+        controlToken = ds34_data_generation[port] | (unsigned int)port;
+        ds34_trace_set16(port, 90, 0xFFFE);
+        CpuResumeIntr(state);
 
-    if (ret == USB_RC_OK) {
-        TransferWait(ds34pad[port].sema);
-        if (!usb_resulCode)
-            readReport(usb_buf, port);
-
-        usb_resulCode = 1;
-    } else {
-        DPRINTF("DS34USB: ds34usb_get_data usb transfer error %d\n", ret);
+        controlRet = UsbControlTransfer(ds34pad[port].controlEndp, REQ_USB_IN,
+                                        USB_REQ_GET_REPORT,
+                                        (HID_USB_DATA_INPUT << 8) | 0x01,
+                                        ds34_hid_ifnum[port], MAX_BUFFER_SIZE,
+                                        ds4_control_input_buf[port], ds4_control_input_cb,
+                                        (void *)(uintptr_t)controlToken);
+        CpuSuspendIntr(&state);
+        ds34_trace_set16(port, 90, (unsigned int)controlRet);
+        if (controlRet != USB_RC_OK)
+            ds4_control_input_pending[port] = 0;
+        CpuResumeIntr(state);
     }
 
+    // Queue at most one interrupt-IN request. Do not time it out and enqueue another:
+    // a quiet HID device may legitimately leave the host request pending until its next report.
+    CpuSuspendIntr(&state);
+    if ((ds34pad[port].status & DS34USB_STATE_RUNNING) &&
+        ds34pad[port].interruptEndp >= 0 && !ds34_data_pending[port]) {
+        ds34_data_pending[port] = 1;
+        token = ds34_data_generation[port] | port;
+        submit = 1;
+    }
+    CpuResumeIntr(state);
+
+    if (submit) {
+        ret = UsbInterruptTransfer(ds34pad[port].interruptEndp, ds34_data_buf[port],
+                                   MAX_BUFFER_SIZE, usb_data_cb, (void *)(uintptr_t)token);
+        CpuSuspendIntr(&state);
+        ds34_trace_set16(port, 4, (unsigned int)ret);
+        CpuResumeIntr(state);
+        if (ret != USB_RC_OK) {
+            CpuSuspendIntr(&state);
+            if (token == (ds34_data_generation[port] | port))
+                ds34_data_pending[port] = 0;
+            CpuResumeIntr(state);
+            DPRINTF("DS34USB: ds34usb_get_data usb transfer error 0x%03X\n", ret);
+        }
+    }
+
+    // Return the most recently completed report; the callback updates it asynchronously.
+    CpuSuspendIntr(&state);
     mips_memcpy(dst, ds34pad[port].data, size);
+    CpuResumeIntr(state);
 
     SignalSema(ds34pad[port].sema);
 }
@@ -1285,6 +1521,7 @@ static int rpc_buf[64] __attribute((aligned(16)));
 #define DS34USB_SET_LED    6
 #define DS34USB_GET_DATA   7
 #define DS34USB_RESET      8
+#define DS34USB_GET_DIAG   9
 
 #define DS34USB_BIND_RPC_ID 0x18E3878E
 
@@ -1323,6 +1560,9 @@ void *rpc_sf(int cmd, void *data, int size)
         case DS34USB_RESET:
             ds34usb_reset();
             break;
+        case DS34USB_GET_DIAG:
+            ds34usb_get_diag((char *)data + 1, DS34USB_DIAG_SIZE, *(u8 *)data);
+            break;
         default:
             break;
     }
@@ -1356,6 +1596,11 @@ int _start(int argc, char *argv[])
         ds34pad[pad].outEndp = -1;
         ds34pad[pad].enabled = (enable >> pad) & 1;
         ds34pad[pad].type = 0;
+        ds34_data_pending[pad] = 0;
+        ds34_data_generation[pad] = 0;
+        ds4_control_input_pending[pad] = 0;
+        ds4_control_input_attempted[pad] = 0;
+        ds34_trace_init(pad);
 
         ds34pad[pad].data[0] = 0xFF;
         ds34pad[pad].data[1] = 0xFF;

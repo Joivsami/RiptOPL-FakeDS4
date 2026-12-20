@@ -480,6 +480,60 @@ int PadManager::readOne(struct pad_data_t *pad, int *pollClean)
             padsRead++;
         }
     }
+
+    // Read-only USB trace: one compact line every 120 polls for port 0.
+    if (pad->port == 0) {
+        static unsigned int ds34TracePolls = 0;
+        if (++ds34TracePolls >= 120) {
+            u8 d[162];
+            ds34TracePolls = 0;
+            if (ds34usb_get_diag(pad->port, d)) {
+                const unsigned int submit = d[4] | ((unsigned int)d[5] << 8);
+                const unsigned int cbresult = d[6] | ((unsigned int)d[7] << 8);
+                const unsigned int bytes = d[8] | ((unsigned int)d[9] << 8);
+                const unsigned int callbacks = d[10] | ((unsigned int)d[11] << 8);
+                const unsigned int valid = d[76] | ((unsigned int)d[77] << 8);
+                const unsigned int vid = d[78] | ((unsigned int)d[79] << 8);
+                const unsigned int pid = d[80] | ((unsigned int)d[81] << 8);
+                const unsigned int inep = d[82] | ((unsigned int)d[83] << 8);
+                const unsigned int outep = d[84] | ((unsigned int)d[85] << 8);
+                const unsigned int idle = d[86] | ((unsigned int)d[87] << 8);
+                const unsigned int ctrlPending = d[88];
+                const unsigned int ctrlAttempted = d[89];
+                const unsigned int ctrlSubmit = d[90] | ((unsigned int)d[91] << 8);
+                const unsigned int ctrlResult = d[92] | ((unsigned int)d[93] << 8);
+                const unsigned int ctrlBytes = d[94] | ((unsigned int)d[95] << 8);
+                const unsigned int ctrlCallbacks = d[96] | ((unsigned int)d[97] << 8);
+                diagLog("MENU-USB p0 st=%02X type=%u pending=%u submit=%04X cb=%u result=%04X bytes=%u valid=%u vid=%04X pid=%04X IN=%u OUT=%u idle=%04X",
+                        d[0], d[1], d[2], submit, callbacks, cbresult, bytes, valid, vid, pid, inep, outep, idle);
+                diagLog("MENU-CTRL p0 attempted=%u pending=%u submit=%04X result=%04X bytes=%u cb=%u",
+                        ctrlAttempted, ctrlPending, ctrlSubmit, ctrlResult, ctrlBytes, ctrlCallbacks);
+
+                // Dump all 64 bytes, split into four short, readable records. Only dump again
+                // when a new callback count appears, keeping DIAG.TXT compact.
+                static unsigned int lastInterruptCallbacks = 0;
+                static unsigned int lastControlCallbacks = 0;
+                if (callbacks != lastInterruptCallbacks) {
+                    lastInterruptCallbacks = callbacks;
+                    for (int row = 0; row < 4; row++) {
+                        const int b = 12 + row * 16;
+                        diagLog("MENU-IRQ%u %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X",
+                                row, d[b], d[b+1], d[b+2], d[b+3], d[b+4], d[b+5], d[b+6], d[b+7],
+                                d[b+8], d[b+9], d[b+10], d[b+11], d[b+12], d[b+13], d[b+14], d[b+15]);
+                    }
+                }
+                if (ctrlCallbacks != lastControlCallbacks) {
+                    lastControlCallbacks = ctrlCallbacks;
+                    for (int row = 0; row < 4; row++) {
+                        const int b = 98 + row * 16;
+                        diagLog("MENU-GET%u %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X",
+                                row, d[b], d[b+1], d[b+2], d[b+3], d[b+4], d[b+5], d[b+6], d[b+7],
+                                d[b+8], d[b+9], d[b+10], d[b+11], d[b+12], d[b+13], d[b+14], d[b+15]);
+                    }
+                }
+            }
+        }
+    }
 #endif
     // DISCRIMINATOR (see the counters at the top of this file): a poll where nothing could be READ is
     // a freepad-not-ready frame; a poll that read fine but carries no buttons is a fresh, EMPTY
