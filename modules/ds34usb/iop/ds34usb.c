@@ -491,7 +491,7 @@ static void usb_data_cb(int resultCode, int bytes, void *arg)
     CpuResumeIntr(state);
 }
 
-static void ds4_hid_idle_cb(int resultCode, int bytes, void *arg)
+static void __attribute__((unused)) ds4_hid_idle_cb(int resultCode, int bytes, void *arg)
 {
     int state;
     int pad = ds34_data_callback_pad(arg);
@@ -765,6 +765,95 @@ static void xinput_start(int pad)
         xinput_magic_cb(USB_RC_OK, 0, arg);
 }
 
+// ---- DS4 start-up in the order Linux uses (captured with usbmon on a PC) --------------------------
+// SET_IDLE(0) -> GET_DESCRIPTOR(HID report) -> interrupt-IN polling may start -> feature reports
+// 0x12/0xA3/0x02 -> output report 0x05. Every step is chained from the USBD completion callback.
+#define DS4_CONTROL_DIAG 0 // 1 re-enables the one-shot EP0 GET_REPORT(Input) diagnostic
+#define DS4_HID_REPORT_DESC_LEN 507
+
+static u8 ds4_init_buf[MAX_PADS][512] __attribute__((aligned(64)));
+static u8 ds4_init_stage[MAX_PADS];
+
+static void ds4_init_step(int pad, void *arg);
+
+static void ds4_init_cb(int resultCode, int bytes, void *arg)
+{
+    int state;
+    int pad = ds34_data_callback_pad(arg);
+    (void)bytes;
+
+    if (pad < 0)
+        return;
+
+    CpuSuspendIntr(&state);
+    // "idle=" in the DIAG line: last completed stage (high byte) and its USB result (low byte).
+    ds34_trace_set16(pad, 86, (unsigned int)(((ds4_init_stage[pad] - 1) << 8) | (resultCode & 0xFF)));
+    CpuResumeIntr(state);
+
+    ds4_init_step(pad, arg);
+}
+
+static void ds4_init_step(int pad, void *arg)
+{
+    const int ifnum = ds34_hid_ifnum[pad];
+    int state;
+    u8 led[4];
+
+    for (;;) {
+        int ret = -1;
+        const unsigned int stage = ds4_init_stage[pad]++;
+
+        switch (stage) {
+            case 0: // SET_IDLE with duration 0 (indefinite), as the Linux HID driver sends it
+                ret = UsbControlTransfer(ds34pad[pad].controlEndp,
+                                         USB_DIR_OUT | USB_TYPE_CLASS | USB_RECIP_INTERFACE,
+                                         USB_REQ_SET_IDLE, 0x0000, ifnum, 0, NULL, ds4_init_cb, arg);
+                break;
+            case 1: // GET_DESCRIPTOR(HID report): 0x81 / 6 / 0x2200 / interface / 507
+                ret = UsbControlTransfer(ds34pad[pad].controlEndp, 0x81, 0x06, 0x2200, ifnum,
+                                         DS4_HID_REPORT_DESC_LEN, ds4_init_buf[pad], ds4_init_cb, arg);
+                break;
+            case 2: // the PC starts polling interrupt-IN here: let the menu queue its read
+                CpuSuspendIntr(&state);
+                ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+                CpuResumeIntr(state);
+                continue;
+            case 3: // feature 0x12 (pairing info), 16 bytes
+                ret = UsbControlTransfer(ds34pad[pad].controlEndp, REQ_USB_IN, USB_REQ_GET_REPORT,
+                                         (HID_USB_GET_REPORT_FEATURE << 8) | 0x12, ifnum, 16,
+                                         ds4_init_buf[pad], ds4_init_cb, arg);
+                break;
+            case 4: // feature 0xA3 (firmware info), 49 bytes
+                ret = UsbControlTransfer(ds34pad[pad].controlEndp, REQ_USB_IN, USB_REQ_GET_REPORT,
+                                         (HID_USB_GET_REPORT_FEATURE << 8) | 0xA3, ifnum, 49,
+                                         ds4_init_buf[pad], ds4_init_cb, arg);
+                break;
+            case 5: // feature 0x02 (calibration), 37 bytes
+                ret = UsbControlTransfer(ds34pad[pad].controlEndp, REQ_USB_IN, USB_REQ_GET_REPORT,
+                                         (HID_USB_GET_REPORT_FEATURE << 8) | 0x02, ifnum, 37,
+                                         ds4_init_buf[pad], ds4_init_cb, arg);
+                break;
+            case 6: // lightbar / rumble output report, queued without waiting
+                led[0] = rgbled_patterns[pad][1][0];
+                led[1] = rgbled_patterns[pad][1][1];
+                led[2] = rgbled_patterns[pad][1][2];
+                led[3] = 0;
+                LEDRumble(led, 0, 0, pad);
+                return;
+            default:
+                return;
+        }
+
+        if (ret == USB_RC_OK)
+            return; // the next stage runs from the completion callback
+
+        // Not even submitted: record it and carry on, the start-up is best effort.
+        CpuSuspendIntr(&state);
+        ds34_trace_set16(pad, 86, (unsigned int)(0xF000 | (stage << 8) | (ret & 0xFF)));
+        CpuResumeIntr(state);
+    }
+}
+
 static void usb_config_set(int result, int count, void *arg)
 {
     int pad = (int)arg;
@@ -782,24 +871,17 @@ static void usb_config_set(int result, int count, void *arg)
     ds34pad[pad].status |= DS34USB_STATE_CONFIGURED;
 
     if (ds34pad[pad].type == DS4) {
-        unsigned int token = ds34_data_generation[pad] | (unsigned int)pad;
-        int idleRet;
+        void *initArg = (void *)(uintptr_t)(ds34_data_generation[pad] | (unsigned int)pad);
         int state;
 
-        // 0x21 / SET_IDLE / wValue=0x0100 / wIndex=HID interface / no data.
-        // 0xFFFE means queued and awaiting the completion callback; 0xFFFF means not submitted.
         CpuSuspendIntr(&state);
-        ds34_trace_set16(pad, 86, 0xFFFE);
+        ds34_trace_set16(pad, 86, 0xFFFE); // start-up begun, nothing completed yet
         CpuResumeIntr(state);
-        idleRet = UsbControlTransfer(ds34pad[pad].controlEndp,
-                                     USB_DIR_OUT | USB_TYPE_CLASS | USB_RECIP_INTERFACE,
-                                     USB_REQ_SET_IDLE, 0x0100, ds34_hid_ifnum[pad],
-                                     0, NULL, ds4_hid_idle_cb, (void *)(uintptr_t)token);
-        if (idleRet != USB_RC_OK) {
-            CpuSuspendIntr(&state);
-            ds34_trace_set16(pad, 86, (unsigned int)idleRet);
-            CpuResumeIntr(state);
-        }
+
+        ds4_init_stage[pad] = 0;
+        SignalSema(ds34pad[pad].sema);
+        ds4_init_step(pad, initArg);
+        return;
     }
 
     if (ds34pad[pad].type == GIP) {
@@ -1154,7 +1236,7 @@ static int LEDRumble(u8 *led, u8 lrum, u8 rrum, int pad)
         usb_buf[0] = 0x05;
         // DS4 USB output flags: enable blink, lightbar and rumble.
         // Keep reserved bits clear (Linux hid-sony uses 0x07 for report 0x05).
-        usb_buf[1] = 0x07;
+        usb_buf[1] = led[3] ? 0x07 : 0x03; // Linux sends 0x03; blink (0x04) only while charging
 
         usb_buf[4] = rrum; // ds4 has full control
         usb_buf[5] = lrum;
@@ -1302,7 +1384,8 @@ void ds34usb_get_data(char *dst, int size, int port)
     // This is separate from the interrupt-IN request above/below: it tests whether the
     // controller can return its 64-byte input through the standard HID control path.
     if (ds34pad[port].type == DS4 && ds34pad[port].controlEndp >= 0 &&
-        ds4_control_input_attempted[port] == 0 && ds4_control_input_pending[port] == 0) {
+        ds4_control_input_attempted[port] == 0 && ds4_control_input_pending[port] == 0 &&
+        DS4_CONTROL_DIAG) {
         unsigned int controlToken;
         int controlRet;
 
