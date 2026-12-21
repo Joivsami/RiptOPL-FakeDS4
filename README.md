@@ -6,7 +6,7 @@ Start with Latest Stable for a first install. Choose Latest Rolling for recent c
 
 
 <!-- project-links:start (generated, see https://github.com/NathanNeurotic/NathanNeurotic/tree/main/project-links) -->
-<p align="center"><sub><b>RiptOPL</b> · <a href="https://github.com/NathanNeurotic/PS2-Servers">PS2-Servers</a> · <a href="https://github.com/NathanNeurotic/launcHER">launcHER</a> · <a href="https://github.com/NathanNeurotic/Simple-Media-System">Simple-Media-System</a> · <a href="https://github.com/NathanNeurotic/POPSLoader">POPSLoader</a> · <a href="https://github.com/NathanNeurotic/PS2SP">PlayStation 2 Software Plaza</a></sub></p>
+<p align="center"><sub><b>RiptOPL</b> · <a href="https://github.com/NathanNeurotic/PS2-Servers">PS2-Servers</a> · <a href="https://github.com/NathanNeurotic/launcHER">launcHER</a> · <a href="https://github.com/NathanNeurotic/Simple-Media-System">Simple-Media-System</a> · <a href="https://github.com/NathanNeurotic/POPSLoader">POPSLoader</a> · <a href="https://github.com/NathanNeurotic/cAIntroller">cAIntroller</a> · <a href="https://github.com/NathanNeurotic/PS2SP">PlayStation 2 Software Plaza</a></sub></p>
 <p align="center"><sub><b>English</b> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=es&amp;_x_tr_hl=es">Español</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=pt&amp;_x_tr_hl=pt">Português (Brasil)</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=pt-PT&amp;_x_tr_hl=pt-PT">Português</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=fr&amp;_x_tr_hl=fr">Français</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=de&amp;_x_tr_hl=de">Deutsch</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=it&amp;_x_tr_hl=it">Italiano</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=nl&amp;_x_tr_hl=nl">Nederlands</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=da&amp;_x_tr_hl=da">Dansk</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=sv&amp;_x_tr_hl=sv">Svenska</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=pl&amp;_x_tr_hl=pl">Polski</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=cs&amp;_x_tr_hl=cs">Čeština</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=hr&amp;_x_tr_hl=hr">Hrvatski</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=sr&amp;_x_tr_hl=sr">Српски</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=bg&amp;_x_tr_hl=bg">Български</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=ru&amp;_x_tr_hl=ru">Русский</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=el&amp;_x_tr_hl=el">Ελληνικά</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=hu&amp;_x_tr_hl=hu">Magyar</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=ro&amp;_x_tr_hl=ro">Română</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=gl&amp;_x_tr_hl=gl">Galego</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=sq&amp;_x_tr_hl=sq">Shqip</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=tr&amp;_x_tr_hl=tr">Türkçe</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=ar&amp;_x_tr_hl=ar">العربية</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=fa&amp;_x_tr_hl=fa">فارسی</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=ja&amp;_x_tr_hl=ja">日本語</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=ko&amp;_x_tr_hl=ko">한국어</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=zh-CN&amp;_x_tr_hl=zh-CN">简体中文</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=zh-TW&amp;_x_tr_hl=zh-TW">繁體中文</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi">Tiếng Việt</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=lo&amp;_x_tr_hl=lo">ລາວ</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=id&amp;_x_tr_hl=id">Bahasa Indonesia</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=tl&amp;_x_tr_hl=tl">Filipino</a> · <a href="https://github-com.translate.goog/NathanNeurotic/RiptOPL?_x_tr_sl=en&amp;_x_tr_tl=ceb&amp;_x_tr_hl=ceb">Cebuano</a> <i>(automatic translation by Google)</i></sub></p>
 <!-- project-links:end -->
 
@@ -24,9 +24,26 @@ Start with Latest Stable for a first install. Choose Latest Rolling for recent c
 <p align="center"><b><a href="https://nathanneurotic.github.io/RiptOPL/theme-creator.html">Open the Theme Creator</a></b> · <a href="https://nathanneurotic.github.io/RiptOPL-Themes/">Browse community themes</a></p>
 <!-- theme-creator-banner:end -->
 
+## Contents
+
+- [Start here](#releases) — choose a stable or rolling build
+- [Quick start](#quick-start) — install, prepare storage, and launch a game
+- [Supported sources](#introduction) — devices, networks, cores, and image formats
+- [Features](#major-features-overview) — core capabilities and RiptOPL additions
+- [Controls](#controls-and-in-game-reset) — menu, reset, and in-game actions
+- [Setup and troubleshooting](#how-to-use) — folders, storage, network, apps, and common issues
+- [Documentation](docs/README.md) — complete searchable guides and reference pages
+- [Credits](#acknowledgements) — upstream projects, contributors, and testers
+
+<details>
+<summary><strong>Community Contributors</strong></summary>
+
 ## Community Contributors
 
 A heartfelt thank you to developers who have contributed pull requests directly to this fork. Anyone who opens a pull request against RiptOPL is featured here at the top of the README in recognition of their support for the project and solidarity with its maintainer:
+
+### [@matcxz](https://github.com/matcxz) (Matheus Campos)
+- **[#855](https://github.com/NathanNeurotic/RiptOPL/pull/855)** (`README navigation`, merged) — added the top-level Contents guide and collapsible sections for Community Contributors, RiptOPL's additions, and Acknowledgements. [Merge commit](https://github.com/NathanNeurotic/RiptOPL/commit/154f3b53051f3229f3a73920343afcda3c894c6e)
 ### [@techwritescode](https://github.com/techwritescode)
 - **[#1](https://github.com/NathanNeurotic/RiptOPL/pull/1)** (`ps2build`, closed) — initial ps2build migration proposal covering build definitions, CI, and packaging. [PR commits](https://github.com/NathanNeurotic/RiptOPL/pull/1/commits)
 - **[#9](https://github.com/NathanNeurotic/RiptOPL/pull/9), [#10](https://github.com/NathanNeurotic/RiptOPL/pull/10)** (`ps2build`): two steps of the ps2build port, game sources as classes with the Settings shell, and the SourceRegistry.
@@ -57,6 +74,8 @@ A heartfelt thank you to developers who have contributed pull requests directly 
 - **[#795](https://github.com/NathanNeurotic/Open-PS2-Loader/pull/795)** (`MMCE music`): reopens the background-music file when its descriptor dies mid-stream.
 ### [@dnunezx](https://github.com/dnunezx) (darkladark) of [LUNA](https://github.com/dnunezx/LUNA)
 - **[#733](https://github.com/NathanNeurotic/Open-PS2-Loader/pull/733)** (`Cover art flow`): **PSBBN Flow** — Contributed [LUNA](https://github.com/dnunezx/LUNA)'s Collection display and its perspective cover animation (`src/opluna_collection.c`) to the legacy Open-PS2-Loader edition. RiptOPL's built-in PSBBN Flow theme (`src/gfx/psbbnflow.cpp`) is his work, ported from that PR; the regular Coverflow is [KrahJohlito](https://github.com/KrahJohlito)'s.
+
+</details>
 
 > **C++ / ps2build edition:** This repository is RiptOPL's main line. The C codebase continues as the [legacy Open-PS2-Loader edition](https://github.com/NathanNeurotic/Open-PS2-Loader). One pinned **ps2build SDK** supports the current release channels: standard **RiptOPL** on LLVM/Clang (`rolling`), **[RetroAchievements](https://retroachievements.org/) ([XeRAbora](https://hacan359.github.io/xerabora/))** on GCC (`rolling-ra`), and **RiptOPLite / RiptOPLite RA** on GCC (`rolling-lite`). All share the same built-in theme. Korium, IncebtIon, and the separate RiptOPLLVM release are historical channels; both compilers remain CI validation targets. See the [release contract](ROLLING_RELEASE.md), [migration checkpoint](docs/MIGRATION-CHECKPOINT-2026-10-12.md), [parity ledger](docs/UPSTREAM-PARITY-2026-10-12.md), [documentation site](https://nathanneurotic.github.io/RiptOPL/) and [wiki](https://github.com/NathanNeurotic/RiptOPL/wiki). A passing build does not establish hardware acceptance; test the exact edition and commit on your console.
 
@@ -172,7 +191,7 @@ edition is merged, including the RA browser, client and ORBIT integration; see t
 ### Known limitations
 
 - **HTTP:** implemented and host-tested, but not yet tested on PS2 hardware. ISO only; no VMC, Neutrino or PS1. DVD9 probing is implemented but unproven. [HTTP guide](docs/HTTP.md).
-- **[RetroAchievements](https://retroachievements.org/) ([XeRAbora](https://hacan359.github.io/xerabora/)):** a separate development package; the console integration has not been hardware-tested. It requires [xeRAbora v2.7.0](https://github.com/hacan359/xerabora/releases/tag/v2.7.0) (v2.6.0, v2.5.0 and v2.4.0 also work) on a PC and OPL-core launching. Update the loader and PC client together and run **RA: check game support** again for each game. The RA build includes main-menu actions to check and launch a physical PS2 disc with achievements; this path also needs hardware validation. Keep games you play with achievements on a local device — upstream reports on hardware that a game with an achievement set stops loading about a minute in from a network share. [RA guide](docs/RETROACHIEVEMENTS.md).
+- **[RetroAchievements](https://retroachievements.org/) ([XeRAbora](https://hacan359.github.io/xerabora/)):** a separate development package; the console integration has not been hardware-tested. It requires [xeRAbora v2.8.0](https://github.com/hacan359/xerabora/releases/tag/v2.8.0) (v2.7.0, v2.6.0, v2.5.0 and v2.4.0 also work) on a PC and OPL-core launching. Update the loader and PC client together and run **RA: check game support** again for each game. The RA build includes main-menu actions to check and launch a physical PS2 disc with achievements; this path also needs hardware validation. Keep games you play with achievements on a local device — upstream reports on hardware that a game with an achievement set stops loading about a minute in from a network share. [RA guide](docs/RETROACHIEVEMENTS.md).
 - **i.LINK:** native OPL, the bundled Neutrino driver and POPStarter retry transient configuration ROM reads after reset. The reported enclosure still needs a passing console retest. Use the current kit's `neutrino/` and `POPS/` folders when testing. [i.LINK issue](https://github.com/NathanNeurotic/RiptOPL/issues/86).
 - **Core switching is source-dependent.** HTTP uses OPL. SMB, NFS, UDPFS and UDPBD follow the global Loader Core unless a game picks its own. In RA editions, UDPFS Files and Image default to Neutrino, with `<OPL>` available per game. See the [source table](#introduction), [SMB through Neutrino](docs/NEUTRINO.md#smb-through-neutrino-experimental) and [NFS through Neutrino](docs/NEUTRINO.md#nfs-through-neutrino-experimental).
 - **Neutrino over SMB or NFS is experimental.** Standard kits now select the newest published upstream archive, including [v1.9.0-beta](https://github.com/ps2max32/neutrino/releases/tag/v1.9.0-beta), which includes both drivers. Games fall back to the OPL core if the installed Neutrino is missing the required backend or the game needs an unsupported image or VMC.
@@ -228,6 +247,9 @@ This section is a fast feature map to improve discoverability of core OPL capabi
 - **VMC (Virtual Memory Cards):** Create and use VMC images (8MB to 64MB) via the `VMC` folder and per-game options.
 - **Per-game settings workflow:** Highlight a game, open **Game Settings**, adjust options (such as compatibility modes, cheats, GSM, PADEMU, and VMC), then save so settings persist per title.
 - **App launching (APPS + config methods):** OPL can launch homebrew ELFs using either `conf_apps.cfg` entries or per-app `title.cfg` metadata in `APPS` subfolders.
+
+<details>
+<summary><strong>RiptOPL's additions</strong></summary>
 
 ### This Fork's Additions
 
@@ -473,6 +495,8 @@ This build layers several features on top of upstream OPL:
   lands on the start menu with no tabs — enable exactly the devices your console has under
   **Game Sources**. Change any of it under Settings.
 - **Private master settings, shared support files:** `settings_riptopl.cfg` is separate from stock OPL's master file. Other configuration and data can still be shared; favorites migration from uOPL/wOPL is one-way. See [Where your files live](#where-your-files-live).
+
+</details>
 
 ## Controls and In-Game Reset
 
@@ -1028,7 +1052,7 @@ RiptOPL is intended to work with these maintained companion tools:
 - **[udpfs-server](https://github.com/YouKnow-sys/udpfs-server)** by **[YouKnow-sys](https://github.com/YouKnow-sys)** — the same idea **from a phone**: an Android app that shares folders and disk images to the PS2 over **UDPFS**, found by broadcast so there is no server address to type in on the console. Works over a router or a direct cable. Built on **[udpfsd](https://github.com/pcm720/udpfsd)** by **[pcm720](https://github.com/pcm720)**; MIT licensed. An `android-udpfs-server.url` shortcut ships in installable packages.
 - **[OrbitPS2 Manager](https://github.com/Luden02/OrbitPS2-Manager)** by **[Luden](https://github.com/Luden02)** — cross-platform PC library manager for importing discs, artwork/screenshots, ZSO compression, per-game settings and VMC management.
 - **[OPL PS1 AIO Converter GUI](https://github.com/shaanhomebrew-cloud/OPL-PS1-AIO-Converter-GUI)** by **[shaan](https://github.com/shaanhomebrew-cloud)** — Windows all-in-one PS1/POPStarter preparation tool for converting BIN/CUE backups to VCDs and installing them to USB, MX4SIO, MMCE, iLink, exFAT HDD, SMB and APA internal HDD.
-- **[xeRAbora](https://github.com/hacan359/xerabora)** by **[hacan359](https://github.com/hacan359)** — the PC client for **[RetroAchievements](https://retroachievements.org/)** on real PS2 hardware. Client: **[v2.7.0](https://github.com/hacan359/xerabora/releases/tag/v2.7.0)**; v2.6.0, v2.5.0 and v2.4.0 also work. RiptOPL's RA build reads both clients' watch lists and keeps the snapshot-only Mode 6 behavior. After updating both the loader and client, run **RA: check game support** again for every game you play. xeRAbora runs rcheevos, talks to the [RetroAchievements](https://retroachievements.org/) servers and unlocks the achievements. It also builds the per-game watch list the console needs. Shipped as a shortcut inside `RIPTOPL-RetroAchievements-<version>.zip`; MIT licensed. RiptOPL’s RA stabilization on real hardware was driven by **[oMrRexD](https://github.com/oMrRexD)**, whose PRs #702–#705 fixed the ee_core stack squeeze, MMCE DEV9 path, cold-launch networking and settings placement.
+- **[xeRAbora](https://github.com/hacan359/xerabora)** by **[hacan359](https://github.com/hacan359)** — the PC client for **[RetroAchievements](https://retroachievements.org/)** on real PS2 hardware. Client: **[v2.8.0](https://github.com/hacan359/xerabora/releases/tag/v2.8.0)**; v2.7.0, v2.6.0, v2.5.0 and v2.4.0 also work. RiptOPL's RA build reads both clients' watch lists and keeps the snapshot-only Mode 6 behavior. After updating both the loader and client, run **RA: check game support** again for every game you play. xeRAbora runs rcheevos, talks to the [RetroAchievements](https://retroachievements.org/) servers and unlocks the achievements. It also builds the per-game watch list the console needs. Shipped as a shortcut inside `RIPTOPL-RetroAchievements-<version>.zip`; MIT licensed. RiptOPL’s RA stabilization on real hardware was driven by **[oMrRexD](https://github.com/oMrRexD)**, whose PRs #702–#705 fixed the ee_core stack squeeze, MMCE DEV9 path, cold-launch networking and settings placement.
 - **[OPL HTTP PC server](https://github.com/Docmine17/Open-PS2-Loader-HTTP)** by **[Docmine17](https://github.com/Docmine17)** — the PC side of RiptOPL’s **HTTP** protocol: a small static HTTP server with byte-range support that serves your `games.csv` catalog and streams the ISOs themselves. RiptOPL works with it **unmodified** — no new API, no catalog conversion, no changed folder layout — with host conformance checks against the upstream server. PS2 hardware validation is still pending.
 - **[PS2RD CHT Manager](https://github.com/TheRealNextria/PS2RD-CHT-Manager)** by **[TheRealNextria](https://github.com/TheRealNextria)** — PC manager for the PS2RD `.cht` cheat files RiptOPL reads from your device's `CHT` folder. A `PS2RD-CHT-Manager.url` shortcut ships in installable packages.
 - **[Ember](https://github.com/Gageformer/Ember)** by **[Gageformer](https://github.com/Gageformer)** — a PS1 emulator that runs natively on the PS2, used as RiptOPL's **second PS1 core** alongside [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/). Unlike the others this one is not just a shortcut: an `EMBER/` folder ships **inside** the release package, ready to drop onto a device. It is bundled unmodified under the Ember Licence 1.0 (`EMBER/LICENSE.txt` in the package); releases: <https://github.com/Gageformer/Ember/releases>.
@@ -1037,6 +1061,9 @@ RiptOPL is intended to work with these maintained companion tools:
 - **[NULD (formerly ORBIT) Neutrino RA runtime](https://github.com/danielnuld/nuld/releases/tag/v1.4)** by **[Daniel (danielnuld)](https://github.com/danielnuld)** — the existing RA-capable [Neutrino](https://github.com/ps2max32/neutrino) runtime, bundled only in the [RetroAchievements](https://retroachievements.org/) kit. Based on Neutrino by [Maximus32](https://github.com/rickgaiser) and [xeRAbora](https://github.com/hacan359/xerabora) protocol work by [hacan359](https://github.com/hacan359); AFL-3.0. The exact release, archive digest and source commit ship in `neutrino/ORBIT-RA.json`. Standard kits retain ordinary upstream Neutrino.
 - **[Neutrino](https://github.com/ps2max32/neutrino)** by **[rickgaiser](https://github.com/rickgaiser)** — a *"Small, Fast and Modular PS2 Device Emulator"*, and RiptOPL's **second PS2 loader core** alongside OPL's own. Like [Ember](https://github.com/Gageformer/Ember) it is not a shortcut: a ready-to-use `neutrino/` folder ships **inside** each installable ZIP, drag-and-drop to `mc?:/neutrino/`. Neutrino is deliberately **UI-agnostic** — it has no interface of its own, which is exactly what lets a front-end like RiptOPL drive it per game. Licensed **AFL-3.0**; releases: <https://github.com/ps2max32/neutrino/releases>.
 - **[PSUManager](https://git.techwritescode.dev/techwritescode/PSUManager)** by **[techwritescode](https://github.com/techwritescode)** — the CC0 PS2 save-container implementation used by RiptOPL release tooling to independently validate `APP_RIPTOPL.psu` and `APP_RIPTOPL-RA.psu`. The exact upstream core and license used by CI are preserved in `third_party/PSUManager/`.
+<details>
+<summary><strong>Acknowledgements</strong></summary>
+
 ## Acknowledgements
 
 This fork stands entirely on the shoulders of the PS2 homebrew community. **None of this
@@ -1084,7 +1111,7 @@ With special and sincere thanks to:
 - **[bbsan2k](https://github.com/bbsan2k)** — for the **MMCE (Memory Card Mass Storage) protocol** that makes SD-via-memory-card
   loading through the PS2's memory-card slot possible. OPL's MMCE support builds directly on it.
 - **[hacan359 (yoba)](https://github.com/hacan359)** — for **[RetroAchievements](https://retroachievements.org/) ([XeRAbora](https://hacan359.github.io/xerabora/)) on real PS2 hardware** and the
-  **[xeRAbora PC client (v2.7.0)](https://github.com/hacan359/xerabora/releases/tag/v2.7.0)** (MIT). The console identifies the
+  **[xeRAbora PC client (v2.8.0)](https://github.com/hacan359/xerabora/releases/tag/v2.8.0)** (MIT). The console identifies the
   game and streams the memory addresses its achievements watch; [xeRAbora](https://github.com/hacan359/xerabora) handles rcheevos, the
   [RetroAchievements](https://retroachievements.org/) ([XeRAbora](https://hacan359.github.io/xerabora/)) service, and login. RiptOPL implements the published wire protocol in its
   `RIPTOPL-RetroAchievements-*.zip` build, which includes a shortcut to xeRAbora.
@@ -1170,6 +1197,8 @@ If you want the canonical, actively-maintained project, it lives at
 **[ps2homebrew/Open-PS2-Loader](https://github.com/ps2homebrew/Open-PS2-Loader)** — please
 support it. This fork is a downstream labor of love, not a replacement, and it exists only
 because that upstream work is open for everyone to learn from.
+
+</details>
 
 ## Special thanks: zackcage6
 
