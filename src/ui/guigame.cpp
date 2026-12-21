@@ -1249,7 +1249,7 @@ static int oldPadEmuMode = -1;
 
 static int guiGamePadEmuUpdater(int modified)
 {
-    int PadEmuMode, PadPort, PadEmuVib, PadEmuPort, PadEmuMtap, PadEmuMtapPort, PadEmuWorkaround;
+    int PadEmuMode, PadPort, PadEmuVib, PadEmuPort, PadEmuMtap, PadEmuMtapPort, PadEmuWorkaround, PadEmuDs4Clone;
     static int oldPadPort;
     int previousSource = gPadEmuSource;
 
@@ -1275,6 +1275,7 @@ static int guiGamePadEmuUpdater(int modified)
     diaGetInt(diaPadEmuConfig, PADCFG_PADEMU_MTAP, &PadEmuMtap);
     diaGetInt(diaPadEmuConfig, PADCFG_PADEMU_MTAP_PORT, &PadEmuMtapPort);
     diaGetInt(diaPadEmuConfig, PADCFG_PADEMU_WORKAROUND, &PadEmuWorkaround);
+    diaGetInt(diaPadEmuConfig, PADCFG_PADEMU_DS4CLONE, &PadEmuDs4Clone);
 
     int isNetPad = 0;
 #ifdef RETROACHIEVEMENTS
@@ -1305,6 +1306,9 @@ static int guiGamePadEmuUpdater(int modified)
     diaSetVisible(diaPadEmuConfig, PADCFG_BTINFO, (PadEmuMode == 1) & EnablePadEmu);
     diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_WORKAROUND, (PadEmuMode == 1) & EnablePadEmu);
     diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_WORKAROUND_STR, (PadEmuMode == 1) & EnablePadEmu);
+    // USB mode only; usable without enabling PADEMU too, because the global value also drives the OPL menu.
+    diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_DS4CLONE, PadEmuMode == 0);
+    diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_DS4CLONE_STR, PadEmuMode == 0);
 
     if (modified) {
         if (activeMtap) {
@@ -1330,8 +1334,8 @@ static int guiGamePadEmuUpdater(int modified)
     }
 
     PadEmuSettings &= ~0xFF; // the source is a value, not bits: Bluetooth (1) then network (2) must not make 3
-    PadEmuSettings |= PadEmuMode | (PadEmuPort << (8 + PadPort)) | (PadEmuVib << (16 + PadPort)) | (activeMtap << 24) | ((PadEmuMtapPort - 1) << 25) | (PadEmuWorkaround << 26);
-    PadEmuSettings &= (~(PadEmuMode ? 0 : 1) & ~(!PadEmuPort << (8 + PadPort)) & ~(!PadEmuVib << (16 + PadPort)) & ~(!activeMtap << 24) & ~(!(PadEmuMtapPort - 1) << 25) & ~(!PadEmuWorkaround << 26));
+    PadEmuSettings |= PadEmuMode | (PadEmuPort << (8 + PadPort)) | (PadEmuVib << (16 + PadPort)) | (activeMtap << 24) | ((PadEmuMtapPort - 1) << 25) | (PadEmuWorkaround << 26) | (PadEmuDs4Clone << 27);
+    PadEmuSettings &= (~(PadEmuMode ? 0 : 1) & ~(!PadEmuPort << (8 + PadPort)) & ~(!PadEmuVib << (16 + PadPort)) & ~(!activeMtap << 24) & ~(!(PadEmuMtapPort - 1) << 25) & ~(!PadEmuWorkaround << 26) & ~(!PadEmuDs4Clone << 27));
     if (isNetPad)
         PadEmuSettings &= 0xFFFF03FF;
 
@@ -1468,6 +1472,8 @@ void guiGameShowPadEmuConfig(int forceGlobal)
     diaSetVisible(diaPadEmuConfig, PADCFG_BTINFO, PadEmuSettings & EnablePadEmu);
     diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_WORKAROUND, PadEmuSettings & EnablePadEmu);
     diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_WORKAROUND_STR, PadEmuSettings & EnablePadEmu);
+    diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_DS4CLONE, (PadEmuSettings & 0xFF) == 0);
+    diaSetVisible(diaPadEmuConfig, PADCFG_PADEMU_DS4CLONE_STR, (PadEmuSettings & 0xFF) == 0);
 
     if (PadEmuMtap && !isNetPad) {
         diaSetEnum(diaPadEmuConfig, PADCFG_PADPORT, PadEmuPorts_enums[PadEmuMtapPort]);
@@ -1584,6 +1590,10 @@ void guiGameShowPadMacroConfig(int forceGlobal)
         if (result == UIID_BTN_OK)
             break;
     }
+
+    // The global value also drives the OPL menu's own pad driver.
+    if (forceGlobalPadEmu)
+        padApplyDs4CloneOption(PadEmuSettings);
 }
 
 static int guiGameSavePadEmuGameConfig(config_set_t *configSet, int result)
@@ -2559,6 +2569,7 @@ static void guiGameLoadPadEmuConfig(config_set_t *configSet, config_set_t *confi
     diaSetInt(diaPadEmuConfig, PADCFG_PADEMU_MTAP, PadEmuMtap);
     diaSetInt(diaPadEmuConfig, PADCFG_PADEMU_MTAP_PORT, PadEmuMtapPort);
     diaSetInt(diaPadEmuConfig, PADCFG_PADEMU_WORKAROUND, ((PadEmuSettings >> 26) & 1));
+    diaSetInt(diaPadEmuConfig, PADCFG_PADEMU_DS4CLONE, ((PadEmuSettings >> 27) & 1));
 }
 
 static void guiGameLoadPadMacroConfig(config_set_t *configSet, config_set_t *configGame)

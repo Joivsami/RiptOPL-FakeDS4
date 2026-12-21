@@ -491,7 +491,7 @@ static void usb_data_cb(int resultCode, int bytes, void *arg)
     CpuResumeIntr(state);
 }
 
-static void __attribute__((unused)) ds4_hid_idle_cb(int resultCode, int bytes, void *arg)
+static void ds4_hid_idle_cb(int resultCode, int bytes, void *arg)
 {
     int state;
     int pad = ds34_data_callback_pad(arg);
@@ -773,6 +773,8 @@ static void xinput_start(int pad)
 
 static u8 ds4_init_buf[MAX_PADS][512] __attribute__((aligned(64)));
 static u8 ds4_init_stage[MAX_PADS];
+// 0 = original DS4 start-up (official pads). 1 = Linux-style start-up (clones); set by the EE.
+static volatile u8 ds4_clone_init = 0;
 
 static void ds4_init_step(int pad, void *arg);
 
@@ -870,7 +872,7 @@ static void usb_config_set(int result, int count, void *arg)
 
     ds34pad[pad].status |= DS34USB_STATE_CONFIGURED;
 
-    if (ds34pad[pad].type == DS4) {
+    if (ds34pad[pad].type == DS4 && ds4_clone_init) {
         void *initArg = (void *)(uintptr_t)(ds34_data_generation[pad] | (unsigned int)pad);
         int state;
 
@@ -882,6 +884,28 @@ static void usb_config_set(int result, int count, void *arg)
         SignalSema(ds34pad[pad].sema);
         ds4_init_step(pad, initArg);
         return;
+    }
+
+    if (ds34pad[pad].type == DS4) {
+        // Original start-up (official pads): SET_IDLE with a 4 ms duration and nothing else.
+        unsigned int token = ds34_data_generation[pad] | (unsigned int)pad;
+        int idleRet;
+        int state;
+
+        // 0x21 / SET_IDLE / wValue=0x0100 / wIndex=HID interface / no data.
+        // 0xFFFE means queued and awaiting the completion callback; 0xFFFF means not submitted.
+        CpuSuspendIntr(&state);
+        ds34_trace_set16(pad, 86, 0xFFFE);
+        CpuResumeIntr(state);
+        idleRet = UsbControlTransfer(ds34pad[pad].controlEndp,
+                                     USB_DIR_OUT | USB_TYPE_CLASS | USB_RECIP_INTERFACE,
+                                     USB_REQ_SET_IDLE, 0x0100, ds34_hid_ifnum[pad],
+                                     0, NULL, ds4_hid_idle_cb, (void *)(uintptr_t)token);
+        if (idleRet != USB_RC_OK) {
+            CpuSuspendIntr(&state);
+            ds34_trace_set16(pad, 86, (unsigned int)idleRet);
+            CpuResumeIntr(state);
+        }
     }
 
     if (ds34pad[pad].type == GIP) {
@@ -1236,7 +1260,8 @@ static int LEDRumble(u8 *led, u8 lrum, u8 rrum, int pad)
         usb_buf[0] = 0x05;
         // DS4 USB output flags: enable blink, lightbar and rumble.
         // Keep reserved bits clear (Linux hid-sony uses 0x07 for report 0x05).
-        usb_buf[1] = led[3] ? 0x07 : 0x03; // Linux sends 0x03; blink (0x04) only while charging
+        // Linux sends 0x03 (rumble + lightbar); blink (0x04) only while charging. Original start-up: 0x07.
+        usb_buf[1] = ds4_clone_init ? (led[3] ? 0x07 : 0x03) : 0x07;
 
         usb_buf[4] = rrum; // ds4 has full control
         usb_buf[5] = lrum;
@@ -1588,6 +1613,35 @@ void ds34usb_init(u8 pads)
     }
 }
 
+// Options sent by the EE (ds34usb_set_options in libds34usb): bit 0 = DS4 clone start-up.
+void ds34usb_set_options(u8 options)
+{
+    const u8 clone = options & 1;
+    u8 restart[MAX_PADS];
+    int pad, state;
+
+    CpuSuspendIntr(&state);
+    for (pad = 0; pad < MAX_PADS; pad++)
+        restart[pad] = 0;
+    if (clone && !ds4_clone_init) {
+        // A DS4 that connected under the original start-up never streams if it is a clone: start it again.
+        for (pad = 0; pad < MAX_PADS; pad++) {
+            if (ds34pad[pad].type == DS4 && (ds34pad[pad].status & DS34USB_STATE_CONFIGURED) &&
+                ds34pad[pad].controlEndp >= 0 && ds34pad[pad].interruptEndp >= 0) {
+                restart[pad] = 1;
+                ds4_init_stage[pad] = 0;
+            }
+        }
+    }
+    ds4_clone_init = clone;
+    CpuResumeIntr(state);
+
+    for (pad = 0; pad < MAX_PADS; pad++) {
+        if (restart[pad])
+            ds4_init_step(pad, (void *)(uintptr_t)(ds34_data_generation[pad] | (unsigned int)pad));
+    }
+}
+
 static void rpc_thread(void *data);
 static void *rpc_sf(int cmd, void *data, int size);
 
@@ -1605,6 +1659,7 @@ static int rpc_buf[64] __attribute((aligned(16)));
 #define DS34USB_GET_DATA   7
 #define DS34USB_RESET      8
 #define DS34USB_GET_DIAG   9
+#define DS34USB_SET_OPTIONS 10
 
 #define DS34USB_BIND_RPC_ID 0x18E3878E
 
@@ -1642,6 +1697,9 @@ void *rpc_sf(int cmd, void *data, int size)
             break;
         case DS34USB_RESET:
             ds34usb_reset();
+            break;
+        case DS34USB_SET_OPTIONS:
+            ds34usb_set_options(*(u8 *)data);
             break;
         case DS34USB_GET_DIAG:
             ds34usb_get_diag((char *)data + 1, DS34USB_DIAG_SIZE, *(u8 *)data);

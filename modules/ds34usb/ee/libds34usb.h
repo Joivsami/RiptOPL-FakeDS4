@@ -22,6 +22,7 @@ int ds34usb_set_led(int port, u8 led);
 int ds34usb_get_data(int port, u8 *data);
 int ds34usb_reset();
 int ds34usb_get_diag(int port, u8 *data);
+int ds34usb_set_options(u8 options);
 
 #ifdef __cplusplus
 }
